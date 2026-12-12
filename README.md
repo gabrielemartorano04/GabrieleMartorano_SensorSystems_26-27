@@ -2,7 +2,7 @@
 
 This repository contains the weekly laboratory assignments, technical reports, and embedded C firmware developed by **Team A10** for the **Sensor Systems** course at Politecnico di Milano. The coursework bridges physical analog and digital sensors with real-time embedded signal processing on an **ARM Cortex-M4** microcontroller.
 
-Across **10 practical homework modules (14 complete STM32F401RE firmware projects)**, the codebase progresses from external interrupts and PWM sound synthesis to DMA-driven UART telemetry, 16×2 LCD interfacing, timer-triggered multi-channel ADC acquisition, I2C digital sensors (`LM75B`, `LIS2DE`), SPI shift-register LED matrix multiplexing, and 4×4 matrix keypad scanning—built around a non-blocking, event-driven architecture.
+Across **11 practical homework modules (17 complete STM32F401RE firmware projects)**, the codebase progresses from external interrupts and PWM sound synthesis to DMA-driven UART telemetry, 16×2 LCD interfacing, timer-triggered multi-channel ADC acquisition, I2C digital sensors (`LM75B`, `LIS2DE`), SPI shift-register LED matrix multiplexing, 4×4 matrix keypad scanning, and infrared UART communication—built around a non-blocking, event-driven architecture.
 
 * **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 * **Course:** Sensor Systems
@@ -19,7 +19,7 @@ The curriculum explores analog and digital sensor technologies alongside their l
 1. **Sensors & Front-End Circuits:** Operating principles, conditioning circuits, and datasheet characterization for acoustic, optical (LDR, photodiodes, CMOS), thermal (`LM75B`, internal MCU sensor), inertial (`LIS2DE` 3-axis MEMS accelerometer), magnetic, piezoelectric, and proximity sensors.
 2. **Event-Driven Embedded Firmware:** Bare-metal peripheral configuration and STM32 HAL firmware design on ARM Cortex-M4, focusing on hardware-timed execution and CPU offloading via **GPIO/EXTI, TIM/PWM, USART, ADC, I2C, SPI, NVIC, and DMA**.
 
-> **Note on Homework 01:** *Homework 01* was a theoretical analysis of the NUCLEO-F401RE user manual and STM32F401RE datasheet (clock tree, power domains, ADC, DMA, NVIC, and morpho pinout) with no firmware deliverable. This repository includes all hands-on embedded assignments from **`homework_02`** through **`homework_11`**.
+> **Note on Homework 01:** *Homework 01* was a theoretical analysis of the NUCLEO-F401RE user manual and STM32F401RE datasheet (clock tree, power domains, ADC, DMA, NVIC, and morpho pinout) with no firmware deliverable. This repository includes all hands-on embedded assignments from **`homework_02`** through **`homework_12`**.
 
 ---
 
@@ -75,9 +75,14 @@ GabrieleMartorano_SensorSystems_26-27/
 ├── homework_10/
 │   ├── deliverables/            ← HOMEWORK_10.pdf + Homework_10_Report.pdf
 │   └── homework_10/             ← 7×5 LED matrix multiplexing over SPI1 DMA + dual 74HC595
-└── homework_11/
-    ├── deliverables/            ← HOMEWORK_11.pdf + Homework_11_Report.pdf
-    └── homework_11/             ← 4×4 hex matrix keypad scanner (TIM2 50 Hz + UART DMA)
+├── homework_11/
+│   ├── deliverables/            ← HOMEWORK_11.pdf + Homework_11_Report.pdf
+│   └── homework_11/             ← 4×4 hex matrix keypad scanner (TIM2 50 Hz + UART DMA)
+└── homework_12/
+    ├── deliverables/            ← HOMEWORK_12.pdf + Homework_12_Report.pdf
+    ├── homework_12A_TX/         ← 4×4 keypad transmitter (38 kHz IR carrier + UART framing)
+    ├── homework_12A_RX/         ← IR UART receiver + 7×5 LED matrix display
+    └── homework_12B/            ← Integrated keypad-to-IR transmitter and LED matrix receiver
 ```
 
 Every firmware folder follows the standard STM32CubeMX CMake layout: `Core/Src/main.c` (application & callbacks), `Core/Inc/` (headers, plus `PMDB16_LCD.h/.c` where applicable), `*.ioc` (CubeMX project), `CMakeLists.txt`, `CMakePresets.json`, `cmake/`, `Drivers/`, and `STM32F401xx_FLASH.ld`.
@@ -102,6 +107,8 @@ Every firmware folder follows the standard STM32CubeMX CMake layout: `Core/Src/m
 | **09** | Accelerometer over I2C | `LIS2DE` 3-Axis MEMS Accelerometer (`0x50`) | `I2C1` RX DMA, `TIM2` (`1 Hz`), `USART2` TX DMA | Configures `CTRL_REG1` (`0x20` = `0x17`, 1 Hz ODR); 6-byte auto-increment burst (`0x28 \| 0x80`), `0.0156 g/digit` (`±2g`) | [Code](./homework_09/homework_09/Core/Src/main.c) · [Brief](./homework_09/deliverables/HOMEWORK_09.pdf) · [Report](./homework_09/deliverables/Homework_09_Report.pdf) |
 | **10** | LED Matrix over SPI | 7×5 LED Matrix + Dual `74HC595` Shift Registers | `SPI1` TX (`DMA2_Stream3`), `TIM1` (`1 Hz`), `TIM2` (`4 ms`), `PB6` Latch | 50 Hz flicker-free column multiplexing (`TIM2`) + `RCLK` pulse in `HAL_SPI_TxCpltCallback`; cycles `"GROUPA10◡̈"` via `TIM1` | [Code](./homework_10/homework_10/Core/Src/main.c) · [Brief](./homework_10/deliverables/HOMEWORK_10.pdf) · [Report](./homework_10/deliverables/Homework_10_Report.pdf) |
 | **11** | Keyboard Scan (Timer IT) | 4×4 Hexadecimal Matrix Keypad (`'0'–'F'`) | 4×4 GPIO Matrix (`PC8–11`, `PC2–3`, `PC12–13`), `TIM2` (`5 ms`), `USART2` TX DMA | 50 Hz full-matrix column scanning, 3-sample software debounce (`60 ms`) + one-shot latch; documents `PC13`/USER-button sharing | [Code](./homework_11/homework_11/Core/Src/main.c) · [Brief](./homework_11/deliverables/HOMEWORK_11.pdf) · [Report](./homework_11/deliverables/Homework_11_Report.pdf) |
+| **12A** | Infrared UART Link (TX/RX) | 4×4 keypad (`'0'–'F'`), IR LED, 7×5 LED matrix | `TIM2_CH3` 38 kHz PWM, `TIM3` 2400-bit/s framing, `USART1` RX, `SPI1` TX DMA, `TIM4` refresh | Transmits debounced key bytes over IR; receiver decodes hexadecimal characters, displays them on the LED matrix, and echoes to the PC over `USART2` | [TX Code](./homework_12/homework_12A_TX/Core/Src/main.c) · [RX Code](./homework_12/homework_12A_RX/Core/Src/main.c) · [Brief](./homework_12/deliverables/HOMEWORK_12.pdf) · [Report](./homework_12/deliverables/Homework_12_Report.pdf) |
+| **12B** | Integrated IR Keypad-to-Display Link | 4×4 keypad (`'0'–'F'`), IR LED, 7×5 LED matrix | `TIM2_CH3` 38 kHz PWM, `TIM3` 2400-bit/s framing, `TIM4` (`4 ms`) display refresh, `TIM5` (`5 ms`) keypad scan, `SPI1` TX DMA | Combines keypad scanning, IR transmission/reception, and hexadecimal LED matrix display in one firmware project | [Code](./homework_12/homework_12B/Core/Src/main.c) · [Brief](./homework_12/deliverables/HOMEWORK_12.pdf) · [Report](./homework_12/deliverables/Homework_12_Report.pdf) |
 
 ---
 
@@ -113,7 +120,8 @@ All projects share a consistent **zero-polling, event-driven architecture** (lea
 * 🔄 **DMA Ping-Pong Circular Buffering (`homework_07B`):** Acquires `1,000` LDR samples/second into a 2-second circular array (`adc_buffer[2000]`), alternating `HAL_ADC_ConvHalfCpltCallback` and `HAL_ADC_ConvCpltCallback` to compute `R_LDR = (V · 100 kΩ) / (3.3 - V)` and `Lux = 10 · (100 kΩ / R_LDR)^1.25` with zero dropped samples.
 * 📡 **Variable-Length Asynchronous UART (`homework_04B`, `homework_05B`):** Uses `HAL_UARTEx_ReceiveToIdle_DMA` with overflow protection, CR/LF stripping, and automatic re-arming (including `HAL_UART_ErrorCallback` recovery in `5B`).
 * 🌡️ **Bit-Accurate Digital Bus Decoding (`homework_08`, `homework_09`):** Handles sign-preserving arithmetic right shifts (`int16_t >> 5`) for `LM75B` 11-bit two's-complement readings and I2C register auto-increment (`0x28 | 0x80`) for 6-byte `LIS2DE` 3-axis DMA burst reads.
-* 🔢 **Flicker-Free Multiplexing & Debouncing (`homework_10`, `homework_11`):** Achieves `50 Hz` visual refresh (`4 ms`/col) on the SPI-driven 7×5 LED matrix with hardware latch synchronization, and `50 Hz` (`5 ms`/col) matrix keypad scanning with 3-sample per-key debouncing.
+* 🔢 **Flicker-Free Multiplexing & Debouncing (`homework_10`–`homework_12`):** Achieves `50 Hz` visual refresh (`4 ms`/col) on the SPI-driven 7×5 LED matrix with hardware latch synchronization, and `50 Hz` (`5 ms`/col) matrix keypad scanning with 3-sample per-key debouncing.
+* 📡 **Infrared UART Link (`homework_12`):** Sends debounced hexadecimal keypad bytes using UART-style `2400 bit/s` framing modulated by a `38 kHz` IR carrier; the receiver displays valid `0`–`F` characters on the 7×5 LED matrix and echoes received bytes to the PC over `USART2`.
 
 ```text
 Physical Stimulus / Timer Event (EXTI · TIM1 · TIM2 TRGO)
