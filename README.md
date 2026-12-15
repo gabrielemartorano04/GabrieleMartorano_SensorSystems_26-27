@@ -1,5 +1,13 @@
 # 🎚️ Sensor Systems — Coursework & Projects (A.Y. 2026-2027)
 
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-gabrielemartorano04.github.io-d95d16?style=flat-square)](https://gabrielemartorano04.github.io/)
+[![Projects](https://img.shields.io/badge/Projects-17_Firmware_Modules-111318?style=flat-square)](#)
+[![MCU](https://img.shields.io/badge/MCU-STM32F401RE_%7C_C-262a34?style=flat-square)](#)
+[![Build](https://img.shields.io/badge/Build-CMake_%7C_Ninja-3f4654?style=flat-square)](#)
+
+> **Course:** Sensor Systems (A.Y. 2026–2027) · **Program:** Smart Wearable Technologies (Politecnico di Milano × EssilorLuxottica) · **Team:** Group A10 · **Author:** [Gabriele Martorano](https://github.com/gabrielemartorano04)
+
 This repository contains the weekly laboratory assignments, technical reports, and embedded C firmware developed by **Team A10** for the **Sensor Systems** course at Politecnico di Milano. The coursework bridges physical analog and digital sensors with real-time embedded signal processing on an **ARM Cortex-M4** microcontroller.
 
 Across **11 practical homework modules (17 complete STM32F401RE firmware projects)**, the codebase progresses from external interrupts and PWM sound synthesis to DMA-driven UART telemetry, 16×2 LCD interfacing, timer-triggered multi-channel ADC acquisition, I2C digital sensors (`LM75B`, `LIS2DE`), SPI shift-register LED matrix multiplexing, 4×4 matrix keypad scanning, and infrared UART communication—built around a non-blocking, event-driven architecture.
@@ -211,3 +219,12 @@ cmake --build --preset Debug
 ---
 
 > **Note:** All implementations, pin mappings, and register configurations rely on the *Sensor Systems* laboratory schematics, STM32F401RE reference manual/datasheet, and component datasheets (`LM75B`, `LIS2DE`, `74HC595`, `PMDB16_LCD`) provided during the course at Politecnico di Milano.
+
+
+---
+
+<p align="center">
+  Featured in <a href="https://gabrielemartorano04.github.io/"><strong>Gabriele Martorano's Engineering Portfolio</strong></a> ·
+  <a href="https://www.linkedin.com/in/gabrielemartorano/">LinkedIn</a> ·
+  <a href="https://github.com/gabrielemartorano04">GitHub</a>
+</p>
